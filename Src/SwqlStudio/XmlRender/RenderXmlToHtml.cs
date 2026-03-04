@@ -7,7 +7,7 @@ using System.Xml.Xsl;
 using MSXML2;
 
 /*
-COPYRIGHT © 2008 George Zabanah
+COPYRIGHT Â© 2008 George Zabanah
 Please feel free to use this code in your apps and distribute
 but leave this header at the top.
 I have one request - you may not sell this code or place on 
@@ -139,7 +139,11 @@ namespace SwqlStudio.XmlRender
                     string xml = xmlToRender.OuterXml.Replace("<![CDATA[", "&lt;![CDATA[").Replace("]]>", "]]&gt;");
                     xml = Regex.Replace(xml, @"(&lt;!\[CDATA\[[^\]]*)(<)([^\]]*\]\]&gt;)", "$1&lt;$3");
                     xml = Regex.Replace(xml, @"(&lt;!\[CDATA\[[^\]]*)(>)([^\]]*\]\]&gt;)", "$1&gt;$3");
-                    xmlToRender.LoadXml(xml);
+                    var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore };
+                    using (var secureReader = XmlReader.Create(new StringReader(xml), settings))
+                    {
+                        xmlToRender.Load(secureReader);
+                    }
                 }
                 xslCompiledTransform.Transform(xmlToRender, a, xmlWriter);
                 string result = stringBuilder.ToString();
